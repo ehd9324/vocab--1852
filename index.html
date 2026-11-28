@@ -2254,7 +2254,11 @@ function fbConfuseBody(q, picked){
     rg = '정답은 <em>' + esc(q.correct) + '</em> — ‘' + esc(w.w) + '’의 뜻입니다.';
   }
   if (picked >= 0 && !ok) {
-    rg += ' 내가 고른 답은 <em>' + esc(q.opts[picked]) + '</em> — 뜻은 ‘' + esc(q.glosses[picked]) + '’입니다. 이 짝과 구별해야 합니다.';
+    if (q.dir === 'w2m') {
+      rg += ' 내가 고른 답 ‘' + esc(q.opts[picked]) + '’ — 이 뜻의 단어는 <em>' + esc(q.glosses[picked]) + '</em>입니다. 정답과 구별해야 합니다.';
+    } else {
+      rg += ' 내가 고른 답은 <em>' + esc(q.opts[picked]) + '</em> — 뜻은 ‘' + esc(q.glosses[picked]) + '’입니다. 정답과 구별해야 합니다.';
+    }
   }
   s += '<div class="fbreason"><span class="lab">구별 포인트</span>' + rg + '</div>';
   s += '<div class="optlabel">보기 4개</div>' + options4HTML(q, picked);
