@@ -2525,7 +2525,7 @@ function reviewHTML(){
   }
   s += '<div class="revfilter">';
   s += '<button data-f="all" class="' + (EXR.filter==='all'?'on':'') + '">전체 ' + EX.qs.length + '문항</button>';
-  s += '<button data-f="wrong" class="' + (EXR.filter==='wrong'?'on':'') + '">틀린 ' + wrongN + '문항</button>';
+  s += '<button data-f="wrong" class="' + (EXR.filter==='wrong'?'on':'') + '">틀린 ' + wrongN + '개</button>';
   s += '<button data-f="expand" class="' + (EXR.expand?'on':'') + '">' + (EXR.expand?'해설 접기':'해설 모두 펼치기') + '</button>';
   s += '</div>';
   for(i=0;i<EX.qs.length;i++){
