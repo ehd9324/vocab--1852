@@ -3729,6 +3729,7 @@ function switchSet(id){
   normalizeSetState();
   auStop(); AU.list = []; AU.listKey = ''; AU.i = 0; AU.cur = null;
   Q = null; deckKey = null; deck = []; di = 0; flipped = false;
+  UNDO = [];
   saveNow();
   updateModeChrome();
   goTab('home');
