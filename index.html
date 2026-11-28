@@ -161,6 +161,15 @@ details.about code{background:var(--card2);border-radius:4px;padding:1px 4px;fon
 .flash.scrollable .scroll-hint{opacity:1}
 .flash-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .48s cubic-bezier(.3,.9,.3,1)}
 .flash.flipped .flash-inner{transform:rotateY(180deg)}
+/* 카드 좌우 스와이프 힌트 */
+.flash{transition:transform .18s ease-out}
+.flash.dragging{transition:none}
+.swipe-hint{position:absolute;inset:0;z-index:5;display:grid;place-items:start center;padding-top:56px;border-radius:20px;pointer-events:none;opacity:0;transition:opacity .1s linear}
+.swipe-hint .box{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:800;letter-spacing:-.2px;white-space:nowrap;padding:12px 20px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--text);transform:rotate(-7deg);box-shadow:0 10px 28px rgba(0,0,0,.42)}
+.swipe-hint.known{background:color-mix(in srgb,var(--green) 16%,transparent)}
+.swipe-hint.known .box{border-color:var(--green);color:var(--green)}
+.swipe-hint.hard{background:color-mix(in srgb,var(--red) 16%,transparent)}
+.swipe-hint.hard .box{border-color:var(--red);color:var(--red);transform:rotate(7deg)}
 .face{
   position:absolute;inset:0;border-radius:20px;border:1px solid var(--line);
   backface-visibility:hidden;-webkit-backface-visibility:hidden;
@@ -221,6 +230,8 @@ details.about code{background:var(--card2);border-radius:4px;padding:1px 4px;fon
 .kv .v{flex:1;min-width:0;color:var(--text);line-height:1.55}
 .kv .v .dw{color:var(--text)}
 .kv .v .dm{color:var(--muted);font-size:11.5px}
+.kv .v .dp{color:var(--dim);font-size:10px;margin-left:2px}
+.kv .v .dsep{color:var(--dim);opacity:.7}
 .dchip{display:inline-block;background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:2px 7px;margin:0 4px 4px 0;font-size:12px}
 .dchip .dp{color:var(--dim);font-size:10px;margin-right:3px}
 .syn{color:var(--teal)}
@@ -278,6 +289,25 @@ details.about code{background:var(--card2);border-radius:4px;padding:1px 4px;fon
 .qfeedback .verdict.no{color:var(--red)}
 .qfeedback .allmean{font-size:13px;line-height:1.6;color:var(--text);margin-bottom:2px}
 .qfeedback .allmean .no2{color:var(--blue);font-weight:800;font-size:11.5px;margin-right:3px}
+/* 해설 2단 구조 — ① 문제 해설 → ② 단어 정리 */
+.fbsec{margin-top:13px}
+.fbsec:first-child{margin-top:2px}
+.fbsec-h{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;letter-spacing:.2px;color:var(--text);line-height:1.2;margin-bottom:7px}
+.fbsec-h .n{flex:0 0 17px;width:17px;height:17px;border-radius:6px;display:grid;place-items:center;font-size:10.5px;font-weight:800;border:1px solid color-mix(in srgb,var(--blue) 46%,transparent);background:color-mix(in srgb,var(--blue) 18%,transparent);color:var(--blue)}
+.fbsec-w .fbsec-h .n{border-color:color-mix(in srgb,var(--gold) 46%,transparent);background:color-mix(in srgb,var(--gold) 16%,transparent);color:var(--gold)}
+.fbsec-h .sub{font-size:10px;font-weight:700;color:var(--dim);letter-spacing:0}
+.wcard{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:9px 11px 5px;overflow-wrap:break-word}
+.wcard-h{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
+.wcard-h b{font-family:ui-serif,Georgia,"Times New Roman",serif;font-size:18.5px;font-weight:700;letter-spacing:-.3px;line-height:1.28;word-break:break-word}
+.wcard-h .wn{font-size:10.5px;color:var(--dim);font-variant-numeric:tabular-nums}
+.wcard .senses{padding:6px 0 3px}
+.wcard .senses li{font-size:13.2px;line-height:1.5}
+.wcard .kv{padding:6px 0;font-size:12px}
+.wcard .kv .k{flex:0 0 42px;font-size:10.5px}
+.wcard .exbox{margin:7px 0 5px;padding:8px 10px}
+.wcard .exbox .en{font-size:12.4px}
+.wcard .exbox .kr{font-size:12px}
+.wcard .cfbox{margin:8px 0 4px}
 .result{text-align:center;padding:6px 0 2px}
 .result .big{font-size:40px;font-weight:800;letter-spacing:-1px;color:var(--gold)}
 .result .msg{font-size:14px;color:var(--muted);margin:4px 0 2px}
@@ -320,8 +350,14 @@ details.about code{background:var(--card2);border-radius:4px;padding:1px 4px;fon
 .row-m .s{margin-right:6px}
 .row-m .sn{color:var(--blue);font-size:10.5px;font-weight:800;margin-right:2px}
 .row-t{font-size:11.5px;color:var(--dim);margin-top:4px;line-height:1.45;transition:filter .15s}
+/* 암기표 행 — 파생어 */
+.row-d{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 5px;margin-top:5px;font-size:11.5px;color:var(--dim);line-height:1.45;transition:filter .15s}
+.row-d .lab{flex:0 0 auto;font-size:9.5px;font-weight:800;letter-spacing:.3px;color:var(--teal);border:1px solid color-mix(in srgb,var(--teal) 40%,transparent);background:color-mix(in srgb,var(--teal) 10%,transparent);border-radius:999px;padding:1px 6px}
+.row-d .dw{color:var(--text);font-size:12px;font-weight:600}
+.row-d .dp{color:var(--dim);font-size:10px;margin-left:2px;font-weight:400}
+.row-d .dsep{color:var(--dim);font-size:10px;opacity:.7}
 .hideblur{filter:blur(4.5px);user-select:none;opacity:.75}
-.row .peek .hideblur{filter:none;opacity:1}
+.row.peek .hideblur{filter:none;opacity:1}
 .row .tapnote{font-size:10.5px;color:var(--dim);margin-top:4px;display:none}
 .row.blurred .tapnote{display:block}
 .row .more{margin-top:6px;font-size:11px;color:var(--blue);font-weight:700}
@@ -1346,7 +1382,7 @@ function renderCard(){
   html += '      <div class="word-big">' + esc(w.w) + '</div>';
   html += '      <div class="pos-big">' + esc(w.p) + ' · ' + TIER_NAME[w.r] + (w.n ? ' · ' + w.n + '번' : '') + '</div>';
   html += '      <button class="speak" id="speakBtn" ' + (TTS_OK?'':'disabled') + ' aria-label="발음 듣기">🔊 발음 듣기</button>';
-  html += '      <div class="flip-hint">카드를 탭하면 뜻·예문·암기 팁이 보여요</div>';
+  html += '      <div class="flip-hint">탭하면 뜻·예문·암기 팁 · ↔ 밀면 넘기기</div>';
   html += '    </div>';
   /* back */
   html += '    <div class="face back" id="cardBack">';
@@ -1367,6 +1403,7 @@ function renderCard(){
   if (w.g) html += kvHTML('전치사', '<span class="prepline">' + esc(w.g) + '</span>');
   html += '    </div>';
   html += '  </div>';
+  html += '  <div class="swipe-hint" id="swipeHint" aria-hidden="true"><span class="box" id="swipeBox">✅ 외웠어요 →</span></div>';
   html += '  <div class="scroll-hint">↕ 카드 안에서 스크롤</div>';
   html += '</div>';
 
@@ -1437,6 +1474,7 @@ function bindCard(w){
   }
   if (front) {
     front.addEventListener('click', function(e){
+      if (Date.now() - lastSwipeAt < 450) return;
       if (e.target && e.target.closest && e.target.closest('#speakBtn')) return;
       flipTo(true);
     });
@@ -1448,6 +1486,7 @@ function bindCard(w){
   if (cb) { cb.addEventListener('scroll', updateScrollHint, { passive:true }); }
   var bh = $('#backHead');
   if (bh) bh.addEventListener('click', function(e){
+    if (Date.now() - lastSwipeAt < 450) return;
     if (e.target && e.target.closest && e.target.closest('#speakBtn2')) return;
     flipTo(false);
   });
@@ -1491,22 +1530,92 @@ function updateScrollHint(){
   f.classList.toggle('scrollable', over && !atEnd && f.classList.contains('flipped'));
 }
 
+/* ---------- 카드 스와이프 — → ✅ 외웠어요 / ← 😅 헷갈려요 ---------- */
+var SWIPE_THRESH = 70;   /* 이만큼 밀면 처리 (px) */
+var lastSwipeAt = 0;     /* 스와이프 직후의 클릭(뒤집기) 무시 */
 function bindSwipe(el){
   if (!el) return;
-  var sx = 0, sy = 0, on = false;
+  var hint = document.getElementById('swipeHint');
+  var box = document.getElementById('swipeBox');
+  var HINT_KNOWN = '✅ 외웠어요 →', HINT_HARD = '← 😅 헷갈려요';
+  var sx = 0, sy = 0, dx = 0, dy = 0;
+  var on = false, lock = '';
+
+  function paint(){
+    if (!hint) return;
+    if (Math.abs(dx) < 10) { hint.style.opacity = '0'; el.style.transform = ''; return; }
+    var right = dx > 0;
+    var prog = Math.min(1, Math.abs(dx) / SWIPE_THRESH);
+    hint.classList.toggle('known', right);
+    hint.classList.toggle('hard', !right);
+    hint.style.opacity = (0.3 + prog * 0.7).toFixed(2);
+    if (box) box.textContent = right ? HINT_KNOWN : HINT_HARD;
+    el.style.transform = 'translateX(' + (dx * 0.32).toFixed(1) + 'px)';
+  }
+  function reset(){
+    on = false; lock = ''; dx = 0; dy = 0;
+    el.classList.remove('dragging');
+    el.style.transform = '';
+    if (hint) { hint.classList.remove('known','hard'); hint.style.opacity = ''; }
+  }
+  function begin(x, y){
+    sx = x; sy = y; dx = 0; dy = 0; on = true; lock = '';
+    el.classList.add('dragging');
+  }
+  function move(x, y, e){
+    if (!on) return;
+    dx = x - sx; dy = y - sy;
+    if (!lock){
+      if (Math.abs(dx) < 9 && Math.abs(dy) < 9) return;
+      /* 세로로 더 많이 움직이면 스크롤에 양보하고 스와이프를 포기한다 */
+      lock = (Math.abs(dx) > Math.abs(dy) * 1.2) ? 'h' : 'v';
+      if (lock === 'v') { reset(); return; }
+    }
+    if (lock !== 'h') return;
+    if (e && e.cancelable) e.preventDefault();
+    paint();
+  }
+  function finish(){
+    if (!on) return;
+    var fired = (lock === 'h' && Math.abs(dx) >= SWIPE_THRESH && Math.abs(dx) > Math.abs(dy) * 1.2);
+    var right = dx > 0;
+    var w = deck[di];
+    reset();
+    if (!fired) return;
+    lastSwipeAt = Date.now();
+    if (right){
+      if (w) setKnown(w.w, true);
+      toast('✅ 외웠어요 · 다음 카드');
+    } else {
+      if (w) setHard(w.w, true);
+      toast('😅 헷갈림에 담았어요 · 다시 볼 수 있어요');
+    }
+    stepCard(1);
+  }
+
   el.addEventListener('touchstart', function(e){
     if (e.touches.length !== 1) return;
-    sx = e.touches[0].clientX; sy = e.touches[0].clientY; on = true;
+    begin(e.touches[0].clientX, e.touches[0].clientY);
   }, { passive:true });
-  el.addEventListener('touchend', function(e){
-    if (!on) return; on = false;
-    var t = e.changedTouches && e.changedTouches[0];
-    if (!t) return;
-    var dx = t.clientX - sx, dy = t.clientY - sy;
-    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.6) {
-      if (dx < 0) stepCard(1); else stepCard(-1);
+  el.addEventListener('touchmove', function(e){
+    if (e.touches.length !== 1) return;
+    move(e.touches[0].clientX, e.touches[0].clientY, e);
+  }, { passive:false });
+  el.addEventListener('touchend', finish, { passive:true });
+  el.addEventListener('touchcancel', reset, { passive:true });
+  /* 마우스·포인터(데스크톱·태블릿) */
+  el.addEventListener('mousedown', function(e){
+    if (e.button !== 0) return;
+    begin(e.clientX, e.clientY);
+    function mv(ev){ move(ev.clientX, ev.clientY, ev); }
+    function up(){
+      window.removeEventListener('mousemove', mv);
+      window.removeEventListener('mouseup', up);
+      finish();
     }
-  }, { passive:true });
+    window.addEventListener('mousemove', mv);
+    window.addEventListener('mouseup', up);
+  });
 }
 
 /* ---------- 순서 섞기 ---------- */
@@ -2170,12 +2279,45 @@ function options4HTML(q, picked){
   }
   return s + '</ol>';
 }
+/* 해설 2단: ① 문제 해설 → ② 단어 정리 */
+function optLabelHTML(t){ return '<div class="optlabel">' + esc(t) + '</div>'; }
+function fbSecHTML(n, title, sub, cls, body){
+  return '<div class="fbsec ' + cls + '"><div class="fbsec-h"><span class="n">' + n + '</span>' + esc(title) +
+         (sub ? '<span class="sub">' + esc(sub) + '</span>' : '') + '</div>' + body + '</div>';
+}
+/* 간결한 단어 카드 — 표제어·품사·전체 뜻·파생어·동의어/반의어·예문(있는 항목만) */
+function wordCardHTML(w){
+  if(!w) return '';
+  var s = '<div class="wcard">';
+  s += '<div class="wcard-h"><b>' + esc(w.w) + '</b><span class="poschip">' + esc(w.p) + '</span>' +
+       (w.n ? '<span class="wn">#' + w.n + '</span>' : '') + '</div>';
+  s += sensesHTML(w);
+  s += derivationBlock(w.d);
+  if (w.s && w.s.length) s += kvHTML('동의어', '<span class="syn">' + w.s.map(esc).join(' · ') + '</span>');
+  if (w.a && w.a.length) s += kvHTML('반의어', '<span class="ant">' + w.a.map(esc).join(' · ') + '</span>');
+  if (w.c) s += kvHTML('쓰임', '<span class="prepline">' + esc(w.c) + '</span>');
+  s += cfHTML(w);
+  s += exHTML(w.x);
+  s += '</div>';
+  return s;
+}
+function derivationBlock(d){
+  if (!d || !d.length) return '';
+  var out = [];
+  for (var i=0;i<d.length;i++){
+    out.push('<span class="dw">' + esc(d[i][1]) + '</span><span class="dp">(' + esc(d[i][0]) + ')</span>' +
+             (d[i][2] ? ' <span class="dm">' + esc(d[i][2]) + '</span>' : ''));
+  }
+  return kvHTML('파생어', out.join('<span class="dsep"> · </span>'));
+}
+/* 해설의 ② 단어 정리 — 단어가 없는 문법 문항은 통째으로 생략 */
+function fbWordSec(q){
+  if (!q || !q.w) return '';
+  return fbSecHTML(2, '단어 정리', '뜻 · 파생어 · 동의어 · 예문', 'fbsec-w', wordCardHTML(q.w));
+}
 function fbSynBody(q, picked){
   var w = q.w, s = '';
   var ok = (picked>=0 && q.opts[picked]===q.correct);
-  s += verdictLine(q, picked);
-  s += '<div class="fbword"><b>' + esc(w.w) + '</b><span>' + esc(w.p) + '</span></div>';
-  s += sensesBlock(w);
   var ci = q.opts.indexOf(q.correct), cg = (q.glosses && q.glosses[ci]) || wordGloss(w);
   var rg;
   if(glossOverlap(cg, wordGloss(w))){
@@ -2187,13 +2329,12 @@ function fbSynBody(q, picked){
     rg += '<br>내가 고른 <em>' + esc(q.opts[picked]) + '</em>의 뜻은 ‘' + esc(q.glosses[picked]) + '’입니다. 문제 단어의 뜻과 달라서 오답입니다.';
   }
   s += '<div class="fbreason"><span class="lab">왜 정답인가</span>' + rg + '</div>';
-  s += '<div class="optlabel">보기 4개 뜻</div>' + options4HTML(q, picked);
-  return s;
+  s += optLabelHTML('보기 4개 뜻') + options4HTML(q, picked);
+  return verdictLine(q, picked) + fbSecHTML(1, '문제 해설', '정답 근거 · 보기 뜻', 'fbsec-q', s) + fbWordSec(q);
 }
 function fbClozeBody(q, picked){
   var w = q.w, s = '';
   var ok = (picked>=0 && q.opts[picked]===q.correct);
-  s += verdictLine(q, picked);
   s += '<div class="fbsent">' + esc(q.blank.pre) + '<b>' + esc(q.blank.ans) + '</b>' + esc(q.blank.post) + '</div>';
   if(q.blank.kr) s += '<div class="fbkr">' + esc(q.blank.kr) + '</div>';
   var ci = q.opts.indexOf(q.correct), cg = (q.glosses && q.glosses[ci]) || wordGloss(w);
@@ -2206,26 +2347,20 @@ function fbClozeBody(q, picked){
     rg += ' 정답은 <em>' + esc(q.correct) + '</em>입니다.';
   }
   s += '<div class="fbreason"><span class="lab">정답 근거 · 문맥</span>' + rg + '</div>';
-  s += '<div class="optlabel">보기 4개 뜻</div>' + options4HTML(q, picked);
-  return s;
+  s += optLabelHTML('보기 4개 뜻') + options4HTML(q, picked);
+  return verdictLine(q, picked) + fbSecHTML(1, '문제 해설', '문장 해석 · 정답 근거', 'fbsec-q', s) + fbWordSec(q);
 }
 function fbMeanBody(q, picked){
   var w = q.w, s = '';
   var ok = (picked>=0 && q.opts[picked]===q.correct);
-  s += verdictLine(q, picked);
-  s += '<div class="fbword"><b>' + esc(w.w) + '</b><span>' + esc(w.p) + '</span></div>';
-  s += sensesBlock(w);
   var rg = '정답 <em>' + esc(q.correct) + '</em> — 이것이 ' + esc(w.w) + '의 대표 뜻입니다.';
   if(picked>=0 && !ok) rg += ' 내가 고른 답은 <em>' + esc(q.glosses[picked]) + '</em>의 뜻입니다.';
   s += '<div class="fbreason"><span class="lab">뜻 확인</span>' + rg + '</div>';
-  s += '<div class="optlabel">보기 4개 뜻</div>' + options4HTML(q, picked);
-  if(w.x && w.x[0]) s += exHTML(w.x);
-  if(w.t) s += tipHTML(w.t);
-  return s;
+  s += optLabelHTML('보기 4개 뜻') + options4HTML(q, picked);
+  return verdictLine(q, picked) + fbSecHTML(1, '문제 해설', '정답 뜻 · 보기 뜻', 'fbsec-q', s) + fbWordSec(q);
 }
 function fbGramBody(q, picked){
   var it = q.item, s = '';
-  s += verdictLine(q, picked);
   s += '<div class="fbword"><b>' + esc(it.tag) + '</b><span>' + (it.kind==='pick' ? '어법상 틀린 문장 찾기' : '빈칸 완성') + '</span></div>';
   if(it.kind==='fill'){
     s += '<div class="fbsent">' + esc(it.stem).replace('____', '<b>' + esc(q.correct) + '</b>') + '</div>';
@@ -2234,19 +2369,12 @@ function fbGramBody(q, picked){
     s += '<div class="fbkr" style="margin-top:2px">해석 — ' + esc(it.ko) + '</div>';
   }
   s += '<div class="fbreason"><span class="lab">정답 근거</span>' + esc(it.why) + '</div>';
-  s += '<div class="optlabel">선지별 해설</div>' + options4HTML(q, picked);
-  return s;
+  s += optLabelHTML('선지별 해설') + options4HTML(q, picked);
+  return verdictLine(q, picked) + fbSecHTML(1, '문제 해설', '해석 · 정답 근거 · 선지 해설', 'fbsec-q', s);
 }
 function fbConfuseBody(q, picked){
   var w = q.w, p = q.pair, s = '';
   var ok = (picked>=0 && q.opts[picked]===q.correct);
-  s += verdictLine(q, picked);
-  s += '<div class="fbword"><b>' + esc(w.w) + '</b><span>' + esc(w.p) + ' · 혼동어</span></div>';
-  s += '<div class="fbsenses"><span class="sn">뜻</span>' + esc(w.m[0]) + '</div>';
-  s += '<div class="cfbox"><span class="lab">⚡ 혼동어 구별 — ' + esc(p.a) + ' vs ' + esc(p.b) + '</span>' +
-       '<div class="cfpairs"><div class="cfpair"><b>' + esc(p.a) + '</b><span>' + esc(p.am) + '</span></div>' +
-       '<div class="cfpair"><b>' + esc(p.b) + '</b><span>' + esc(p.bm) + '</span></div></div>' +
-       '<p>' + esc(p.note) + '</p></div>';
   var rg;
   if (q.dir === 'm2w') {
     rg = '정답은 <em>' + esc(q.correct) + '</em> — ‘' + esc(q.w.m[0]) + '’' + josa(q.w.m[0],'이라는','라는') + ' 뜻의 단어입니다.';
@@ -2261,8 +2389,8 @@ function fbConfuseBody(q, picked){
     }
   }
   s += '<div class="fbreason"><span class="lab">구별 포인트</span>' + rg + '</div>';
-  s += '<div class="optlabel">보기 4개</div>' + options4HTML(q, picked);
-  return s;
+  s += optLabelHTML('보기 4개') + options4HTML(q, picked);
+  return verdictLine(q, picked) + fbSecHTML(1, '문제 해설', '구별 포인트 · 보기 뜻', 'fbsec-q', s) + fbWordSec(q);
 }
 function quizFeedbackBodyHTML(q, picked){
   if(q.type==='gram') return fbGramBody(q, picked);
@@ -2479,10 +2607,21 @@ function rowHTML(w){
     s += '<span class="s"><span class="sn">' + (CIRCLED[i]||'·') + '</span>' + esc(w.m[i]) + '</span>';
   }
   s += '  </div>';
+  if (w.d && w.d.length) s += rowDerivHTML(w.d, blurM);
   if (w.t) s += '  <div class="row-t' + (blurT?' hideblur':'') + '">💡 ' + esc(w.t) + '</div>';
   if (blurM || blurT) s += '  <div class="tapnote">탭해서 확인</div>';
   s += '</div>';
   return s;
+}
+
+/* 암기표 행의 파생어 줄 — 예: 파생어  abandonment (명) · abandoned (형) */
+function rowDerivHTML(d, blur){
+  var out = [];
+  for (var i=0;i<d.length;i++){
+    out.push('<span class="ditem"><span class="dw">' + esc(d[i][1]) + '</span><span class="dp">(' + esc(d[i][0]) + ')</span></span>');
+  }
+  return '<div class="row-d' + (blur?' hideblur':'') + '"><span class="lab">파생어</span>' +
+         out.join('<span class="dsep">·</span>') + '</div>';
 }
 
 /* ============================ 단어 팝업 타이머 ============================ */
