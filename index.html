@@ -151,7 +151,7 @@ details.about code{background:var(--card2);border-radius:4px;padding:1px 4px;fon
 .orderbar .reshuf:active{background:color-mix(in srgb,var(--blue) 24%,var(--card2))}
 .quiz-hint{font-size:11px;color:var(--dim);margin-top:10px;text-align:center}
 
-.flash{perspective:1400px;height:clamp(330px,56vh,540px);touch-action:pan-y;position:relative}
+.flash{perspective:1400px;height:clamp(310px,52vh,520px);touch-action:pan-y;position:relative}
 .scroll-hint{
   position:absolute;left:50%;bottom:9px;transform:translateX(-50%);
   font-size:10.5px;font-weight:700;color:var(--muted);
@@ -657,6 +657,55 @@ html[data-theme="light"] .dday-card input[type=date]{color-scheme:light}
 .qopt .tag{flex:0 0 15px;font-size:12px;letter-spacing:-.5px}
 @media (max-width:360px){ .qopt{padding:11px 10px;font-size:13.5px} }
 
+/* ---------- v6: 되돌리기 · 오답 보스전 · 학습 기록 백업 ---------- */
+.undo-row{margin-top:0}
+.btn.undo{
+  background:color-mix(in srgb,var(--gold) 10%,var(--card2));
+  border-color:color-mix(in srgb,var(--gold) 32%,transparent);
+  color:var(--gold);font-size:12.5px;font-weight:700;letter-spacing:-.1px;padding:10px 8px;
+}
+.btn.undo[disabled]{opacity:.36}
+#toast.with-undo{
+  pointer-events:none;display:flex;align-items:center;gap:10px;
+  text-align:left;border-radius:14px;padding:9px 11px 9px 14px;font-size:12px;line-height:1.35;
+  width:calc(100vw - 24px);max-width:min(94vw, 420px);box-sizing:border-box;
+}
+#toast .tmsg{flex:1 1 auto;min-width:0}
+#toast .tundo{
+  flex:0 0 auto;font-size:12px;font-weight:800;color:var(--gold);
+  background:color-mix(in srgb,var(--gold) 20%,transparent);
+  border:1px solid color-mix(in srgb,var(--gold) 48%,transparent);
+  padding:7px 11px;border-radius:999px;white-space:nowrap;pointer-events:auto;
+}
+.btn.boss{
+  background:linear-gradient(135deg,color-mix(in srgb,var(--red) 24%,var(--card)),color-mix(in srgb,var(--gold) 20%,var(--card)));
+  border-color:color-mix(in srgb,var(--red) 44%,transparent);color:#ffd8c6;font-size:14.5px;
+}
+html[data-theme="light"] .btn.boss{color:#8a2f16}
+.bossline{margin:0 0 9px;font-size:12.5px;font-weight:700;padding:9px 11px;border-radius:11px;line-height:1.45}
+.bossline.ok{background:color-mix(in srgb,var(--green) 14%,transparent);color:var(--green)}
+.bossline.no{background:color-mix(in srgb,var(--red) 13%,transparent);color:var(--red)}
+.bossres{
+  text-align:center;border-radius:16px;padding:13px 14px;margin:12px 0 4px;
+  background:linear-gradient(140deg,color-mix(in srgb,var(--gold) 16%,var(--card)),var(--card));
+  border:1px solid color-mix(in srgb,var(--gold) 40%,var(--line));
+}
+.bossres b{display:block;font-size:17px;color:var(--gold);letter-spacing:-.3px}
+.bossres span{display:block;font-size:11.8px;color:var(--muted);margin-top:5px;line-height:1.5}
+.backupbox{display:grid;gap:8px}
+.backupbox .btn{font-size:13px;padding:11px 10px;font-weight:700}
+.bknote{font-size:11px;color:var(--dim);line-height:1.6;margin-top:9px}
+.bkarea{
+  width:100%;min-height:132px;max-height:34vh;border-radius:12px;border:1px solid var(--line);
+  background:var(--bg2);color:var(--text);padding:10px;resize:vertical;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;line-height:1.5;
+}
+.bkinfo{font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.55}
+@media (max-width:360px){
+  .btn.boss{font-size:13.5px;padding:12px 8px}
+  .backupbox .btn{font-size:12.5px}
+}
+
 @media (min-width:600px){
   .flash{height:clamp(380px,52vh,560px)}
 }
@@ -735,6 +784,16 @@ html[data-theme="light"] .dday-card input[type=date]{color-scheme:light}
       <button class="btn ghost" id="ddayReset">기본값</button>
       <button class="btn primary" id="ddaySave">저장</button>
     </div>
+  </div>
+</div>
+
+<div class="pop-overlay" id="bkOverlay" role="dialog" aria-modal="true" aria-labelledby="bkTitle">
+  <div class="pop-card">
+    <div class="pop-top"><span class="pop-lab" id="bkTitle">💾 학습 기록 백업</span><button class="pop-x" id="bkClose" aria-label="닫기">✕</button></div>
+    <p class="bknote" id="bkNote"></p>
+    <textarea class="bkarea" id="bkText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="백업 JSON"></textarea>
+    <div class="bkinfo" id="bkInfo"></div>
+    <div class="pop-actions" id="bkActions"></div>
   </div>
 </div>
 
@@ -993,6 +1052,57 @@ function setHard(w, on){
   markStudied(w); save();
 }
 
+/* ---------- v6: 방금 되돌리기 (스와이프·평가 실수 원복) ---------- */
+var UNDO = [], UNDO_MAX = 24;
+function pushUndo(word){
+  if (!word) return;
+  var k = scopeKey();
+  UNDO.push({
+    w: word,
+    known: Object.prototype.hasOwnProperty.call(S.known, word) ? S.known[word] : null,
+    hard: Object.prototype.hasOwnProperty.call(S.hard, word) ? S.hard[word] : null,
+    hadDaily: !!(S.daily && S.daily.words && S.daily.words[word]),
+    dailyDay: (S.daily && S.daily.d) || '',
+    streakLast: (S.streak && S.streak.last) || '',
+    streakDays: (S.streak && S.streak.days) || 0,
+    goalDone: S.goalDone,
+    scopeKey: k,
+    di: di,
+    pos: (S.pos && typeof S.pos[k] === 'number') ? S.pos[k] : 0
+  });
+  if (UNDO.length > UNDO_MAX) UNDO.shift();
+}
+function undoEval(){
+  if (!UNDO.length) { toast('되돌릴 동작이 없어요'); return; }
+  var e = UNDO.pop();
+  if (e.known == null) delete S.known[e.w]; else S.known[e.w] = e.known;
+  if (e.hard == null) delete S.hard[e.w]; else S.hard[e.w] = e.hard;
+  if (!S.daily || typeof S.daily !== 'object') S.daily = { d: e.dailyDay || todayKey(), n: 0, words: {} };
+  if (S.daily.d === e.dailyDay) {
+    if (!S.daily.words || typeof S.daily.words !== 'object') S.daily.words = {};
+    if (e.hadDaily) S.daily.words[e.w] = 1; else delete S.daily.words[e.w];
+    S.daily.n = Object.keys(S.daily.words).length;
+  }
+  S.streak = { last: e.streakLast, days: e.streakDays };
+  S.goalDone = e.goalDone;
+  saveNow();
+  if (currentTab === 'card') {
+    buildDeck(false);
+    var idx = -1;
+    for (var i=0;i<deck.length;i++) if (deck[i].w === e.w) { idx = i; break; }
+    if (idx >= 0) di = idx; else di = Math.max(0, Math.min(e.di, deck.length - 1));
+    flipped = false;
+    if (deck.length) S.pos[scopeKey()] = di;
+    saveNow();
+    renderCard();
+    toast('↩️ 되돌렸어요 · ' + e.w + ' 카드로 왔어요');
+  } else {
+    refreshGoalUI();
+    if (currentTab === 'home') renderHome();
+    toast('↩️ 되돌렸어요 · ' + e.w);
+  }
+}
+
 /* ============================ 공용 ============================ */
 function $(sel, root){ return (root||document).querySelector(sel); }
 function $$(sel, root){ return Array.prototype.slice.call((root||document).querySelectorAll(sel)); }
@@ -1029,12 +1139,38 @@ function shuffleSeeded(a, seed){
 }
 
 var toastT = null;
-function toast(msg){
+function toast(msg, withUndo){
   var el = $('#toast');
-  el.textContent = msg;
+  if (!el) return;
+  if (withUndo) {
+    el.innerHTML = '<span class="tmsg"></span><button class="tundo" id="toastUndo" type="button">↩️ 되돌리기</button>';
+    var tm = el.querySelector('.tmsg');
+    if (tm) tm.textContent = String(msg == null ? '' : msg);
+    el.classList.add('with-undo');
+    var ub = $('#toastUndo');
+    if (ub) ub.addEventListener('click', function(){
+      if (toastT) { clearTimeout(toastT); toastT = null; }
+      el.classList.remove('show'); el.classList.remove('with-undo');
+      undoEval();
+    });
+  } else {
+    el.textContent = msg;
+    el.classList.remove('with-undo');
+  }
   el.classList.add('show');
   if (toastT) clearTimeout(toastT);
-  toastT = setTimeout(function(){ el.classList.remove('show'); }, 2200);
+  toastT = setTimeout(function(){
+    el.classList.remove('show');
+    if (el.classList.contains('with-undo')) {
+      setTimeout(function(){ if (!el.classList.contains('show')) el.classList.remove('with-undo'); }, 220);
+    }
+  }, withUndo ? 3600 : 2200);
+}
+function clearToast(){
+  var el = $('#toast');
+  if (!el) return;
+  if (toastT) { clearTimeout(toastT); toastT = null; }
+  el.classList.remove('show');
 }
 
 /* ---------- 발음 (speechSynthesis) ---------- */
@@ -1237,6 +1373,7 @@ function renderHome(){
   hw += '<div class="quick">';
   hw += '  <button class="btn primary" id="goCard">🗂️ ' + esc(scopeLabel()) + ' 카드 학습</button>';
   hw += '  <button class="btn ghost" id="goQuiz">✍️ 4지선다 퀴즈 풀기</button>';
+  if (h > 0) hw += '  <button class="btn boss" id="goBoss">🔥 오답 집중 격파 — 헷갈림 ' + nfmt(h) + '개 털어내기</button>';
   hw += '  <button class="btn ghost" id="goAudio" style="border-color:color-mix(in srgb,var(--teal) 45%,transparent);color:var(--teal);margin-top:8px">🎧 취침·이동 오디오 — 단어와 뜻만 귀로</button>';
   hw += '</div>';
 
@@ -1252,6 +1389,15 @@ function renderHome(){
   hw += '  <p class="popnote">' + (S.pop.min
       ? '⏱ ' + S.pop.min + '분마다 단어 1개(뜻·연상 팁)가 미니 팝업으로 떠요. 소리는 나지 않아요.'
       : '켜 두면 공부하다 잠깐 쉬는 순간 단어 1개가 톡 떠요. (브라우저를 닫으면 알림은 오지 않아요 — 서버 없는 웹앱)') + '</p>';
+  hw += '</div>';
+
+  hw += '<div class="sect">';
+  hw += '  <div class="sect-head"><h2>💾 학습 기록 백업</h2><span class="hint">기기 변경·캐시 삭제 대비</span></div>';
+  hw += '  <div class="backupbox">';
+  hw += '    <button class="btn ghost" id="bkExport">💾 학습 기록 백업(복사)</button>';
+  hw += '    <button class="btn ghost" id="bkImport">📥 백업 불러오기</button>';
+  hw += '  </div>';
+  hw += '  <p class="bknote">외웠어요·헷갈림·모의고사 기록·D-Day·오늘 할당량을 JSON 하나로 내보내고 되살립니다. 기록은 이 브라우저에만 저장되니 폰을 바꾸거나 기록을 지우기 전에 백업해 두세요.</p>';
   hw += '</div>';
 
   hw += '<details class="about"><summary>이 ' + esc(SET.unit) + '에 대하여</summary><div class="body">';
@@ -1295,6 +1441,12 @@ function renderHome(){
   if (dd) dd.addEventListener('click', openDday);
   $('#goCard').addEventListener('click', function(){ goTab('card'); });
   $('#goQuiz').addEventListener('click', function(){ goTab('quiz'); });
+  var gb = $('#goBoss');
+  if (gb) gb.addEventListener('click', function(){ startBoss(); });
+  var be = $('#bkExport');
+  if (be) be.addEventListener('click', function(){ openBackup('export'); });
+  var bi = $('#bkImport');
+  if (bi) bi.addEventListener('click', function(){ openBackup('import'); });
   var ga = $('#goAudio');
   if (ga) ga.addEventListener('click', function(){ goTab('audio'); });
   $('#resetBtn').addEventListener('click', function(){
@@ -1417,6 +1569,7 @@ function renderCard(){
   html += '    <button class="btn ghost mid" id="btnFlip">뒤집기</button>';
   html += '    <button class="btn ghost" id="btnNext">다음 →</button>';
   html += '  </div>';
+  html += '  <div class="undo-row"><button class="btn undo" id="btnUndo"' + (UNDO.length ? '' : ' disabled') + '>↩️ 방금 되돌리기</button></div>';
   html += '</div>';
 
   host.innerHTML = html;
@@ -1507,15 +1660,19 @@ function bindCard(w){
   });
   var rb = $('#btnReshuffle');
   if (rb) rb.addEventListener('click', reshuffleDeck);
+  var ub = $('#btnUndo');
+  if (ub) ub.addEventListener('click', function(){ undoEval(); });
   $('#btnKnown').addEventListener('click', function(){
     var wasKnown = !!S.known[w.w];
+    pushUndo(w.w);
     setKnown(w.w, true);
-    toast(wasKnown ? '이미 외운 단어예요 · 다음 카드' : '✅ 외웠어요 · 다음 카드');
+    toast(wasKnown ? '이미 외운 단어예요' : '✅ 외웠어요', true);
     stepCard(1);
   });
   $('#btnHard').addEventListener('click', function(){
+    pushUndo(w.w);
     setHard(w.w, true);
-    toast('😅 헷갈림에 담았어요 · 다시 볼 수 있어요');
+    toast('😅 헷갈림에 담았어요', true);
     stepCard(1);
   });
   bindSwipe(flash);
@@ -1583,12 +1740,13 @@ function bindSwipe(el){
     reset();
     if (!fired) return;
     lastSwipeAt = Date.now();
+    if (w) pushUndo(w.w);
     if (right){
       if (w) setKnown(w.w, true);
-      toast('✅ 외웠어요 · 다음 카드');
+      toast('✅ 외웠어요', true);
     } else {
       if (w) setHard(w.w, true);
-      toast('😅 헷갈림에 담았어요 · 다시 볼 수 있어요');
+      toast('😅 헷갈림에 담았어요', true);
     }
     stepCard(1);
   }
@@ -1657,7 +1815,7 @@ function stepCard(dir){
 
 /* ============================ 퀴즈 ============================ */
 var Q = null;
-var QMODE_NAME = { mean:'뜻 고르기', syn:'동의어 찾기', cloze:'빈칸 넣기', confuse:'혼동어 특훈', mix:'섞어서' };
+var QMODE_NAME = { mean:'뜻 고르기', syn:'동의어 찾기', cloze:'빈칸 넣기', confuse:'혼동어 특훈', mix:'섞어서', boss:'오답 집중 격파' };
 var QMODE_HINT = {
   mean:'영어 단어 → 4지선다 한글 뜻',
   syn:'표제어와 뜻이 가장 가까운 영단어를 고르는 실전형',
@@ -1700,6 +1858,9 @@ function qSettingHTML(){
   var build = '<div class="panel">';
   build += '<h2>4지선다 퀴즈</h2>';
   build += '<p class="scope-line">범위 <b>' + esc(isCf ? '혼동어 ' + CONF.length + '쌍' : scopeLabel()) + '</b> · 이 범위에서 낼 수 있는 문제 ' + nfmt(canMake) + '개</p>';
+  if (!isCf && hardCount() > 0) {
+    build += '<button class="btn boss" id="quizBoss" style="margin:10px 0 2px">🔥 오답 집중 격파 — 헷갈림 ' + nfmt(hardCount()) + '개 털어내기</button>';
+  }
   build += '<div class="opt-label">문항 수</div><div class="seg three" id="qCount">';
   [30,50,100].forEach(function(n){
     build += '<button data-n="' + n + '" class="' + (S.qcount===n?'on':'') + '">' + n + '문제</button>';
@@ -1764,6 +1925,8 @@ function bindQuizSetup(){
       renderQuiz();
     });
   });
+  var qb = $('#quizBoss');
+  if (qb) qb.addEventListener('click', function(){ startBoss(); });
   $('#quizStart').addEventListener('click', function(){ startQuiz(); });
 }
 
@@ -2106,6 +2269,28 @@ function buildConfuseQuiz(want){
   return qs;
 }
 
+/* ---------- v6: 🔥 오답 집중 보스전 ---------- */
+var BOSS_CAP = 100;
+function bossWords(){
+  return WORDS.filter(function(w){ return !!S.hard[w.w] && w.m && w.m.length; });
+}
+function startBoss(){
+  var pool = bossWords();
+  if (!pool.length) { toast('헷갈림 단어가 없어요 — 이미 다 졸업했어요 🎉'); return; }
+  var picked = shuffle(pool.slice()).slice(0, BOSS_CAP);
+  var qs = [];
+  for (var i=0;i<picked.length;i++){
+    var q = makeQuestion(picked[i], 'mean');
+    if (q && q.opts && q.opts.length >= 2 && q.correct) qs.push(q);
+  }
+  if (!qs.length) { toast('보스전 문제를 만들지 못했어요.'); return; }
+  Q = { qs: qs, i: 0, right: 0, wrong: [], mode: 'boss', boss: true, graduated: [],
+        supplemented: 0, answered: false, picked: null, done: false,
+        scopeName: '🔥 오답 집중 격파 · 헷갈림 ' + nfmt(pool.length) + '개',
+        total: qs.length, ta: S.ta, qDeadline: 0, bossPool: pool.length };
+  if (currentTab !== 'quiz') goTab('quiz'); else renderQuiz();
+}
+
 function startQuiz(){
   var mode = S.qmode, want = S.qcount;
   if (mode === 'confuse'){
@@ -2407,8 +2592,18 @@ function answerWith(idx){
   Q.answered = true; Q.picked = idx;
   var chosen = q.opts[idx];
   var ok = chosen === q.correct;
-  if (ok) { Q.right++; } else { Q.wrong.push(q.w); if(q.w && q.type !== 'confuse') setHard(q.w.w, true); }
-  if(q.w) markStudied(q.w.w);
+  if (Q.boss) {
+    /* 보스전: 맞힌 단어는 헷갈림에서 외웠어요로 졸업, 틀린 단어는 헷갈림에 남긴다. */
+    if (ok) {
+      Q.right++;
+      if (q.w) { Q.graduated.push(q.w); setKnown(q.w.w, true); }
+    } else {
+      if (q.w) { Q.wrong.push(q.w); setHard(q.w.w, true); }
+    }
+  } else {
+    if (ok) { Q.right++; } else { Q.wrong.push(q.w); if(q.w && q.type !== 'confuse') setHard(q.w.w, true); }
+    if(q.w) markStudied(q.w.w);
+  }
   showQuizFeedback(idx);
 }
 
@@ -2420,7 +2615,12 @@ function showQuizFeedback(idx){
     if (q.opts[i] === q.correct) b.classList.add('ok');
     else if (i === idx) b.classList.add('no');
   });
-  var fb = '<div class="qfeedback">' + quizFeedbackBodyHTML(q, idx);
+  var fb = '<div class="qfeedback">';
+  if (Q.boss) {
+    fb += '<div class="bossline ' + (q.opts[idx] === q.correct ? 'ok' : 'no') + '">' +
+          (q.opts[idx] === q.correct ? '🎓 졸업! 이 단어는 이제 <b>외웠어요</b>로 넘어갔어요' : '🔥 아직 헷갈림 — 보스전에서 다시 만나요') + '</div>';
+  }
+  fb += quizFeedbackBodyHTML(q, idx);
   fb += '<button class="btn primary" id="qNext" style="margin-top:12px">' + (Q.i+1 >= Q.total ? '결과 보기' : '다음 문제 →') + '</button>';
   fb += '</div>';
   var fbHost = $('#qFeedback');
@@ -2444,11 +2644,20 @@ function quizResultHTML(){
           : pct >= 80 ? '아주 좋아요. 틀린 단어만 다시 보면 됩니다.'
           : pct >= 50 ? '절반은 넘었어요. 암기 팁으로 한 번 더 붙잡아요.'
           : '괜찮아요. 틀린 단어는 자동으로 모아 뒀어요.';
+  if (Q.boss) msg = '헷갈림 단어만 모아 푼 보스전 결과예요.';
   var s = '<div class="panel"><div class="result">';
   s += '<div class="big">' + Q.right + ' / ' + Q.total + '</div>';
-  s += '<div class="msg">' + pct + '% · ' + esc(Q.scopeName) + ' · ' + esc(QMODE_NAME[Q.mode]||'') + (Q.ta ? ' · ⏱ ' + Q.ta + '초' : '') + '</div>';
+  s += '<div class="msg">' + pct + '% · ' + esc(Q.scopeName) + (Q.boss ? '' : ' · ' + esc(QMODE_NAME[Q.mode]||'')) + (Q.ta ? ' · ⏱ ' + Q.ta + '초' : '') + '</div>';
   s += '<div class="sub">' + esc(msg) + '</div>';
   s += '</div>';
+  if (Q.boss) {
+    var bLeft = hardCount();
+    s += '<div class="bossres"><b>🔥 ' + Q.graduated.length + '개 졸업!</b>';
+    s += '<span>' + (bLeft === 0
+        ? '헷갈림 0개 — 오답을 전부 털어냈어요! 🎉'
+        : '헷갈림 ' + nfmt(bLeft) + '개 남았어요 · 한 번 더 격파하면 0개!') + '</span>';
+    s += '<span>맞힌 단어는 자동으로 ‘외웠어요’로 졸업, 틀린 단어는 계속 ‘헷갈림’에 남아요.</span></div>';
+  }
   if (Q.supplemented) {
     s += '<p class="modehint" style="text-align:center;color:var(--gold)">범위 단어가 모자라 전체 단어장에서 ' + Q.supplemented + '문제를 보충했어요.</p>';
   }
@@ -2465,14 +2674,18 @@ function quizResultHTML(){
     s += '</div>';
   }
   s += '<div class="quick">';
-  if (Q.wrong.length) s += '<button class="btn primary" id="rWrong">' + (Q.mode === 'confuse' ? '⚡ 혼동어 카드로 복습' : '😅 틀린 ' + Q.wrong.length + '개만 카드로 복습') + '</button>';
-  s += '<button class="btn ghost" id="rAgain">같은 범위로 다시 풀기</button>';
+  if (Q.boss) {
+    if (hardCount() > 0) s += '<button class="btn boss" id="rBoss">🔥 다시 격파 — 남은 헷갈림 ' + nfmt(hardCount()) + '개</button>';
+  } else if (Q.wrong.length) s += '<button class="btn primary" id="rWrong">' + (Q.mode === 'confuse' ? '⚡ 혼동어 카드로 복습' : '😅 틀린 ' + Q.wrong.length + '개만 카드로 복습') + '</button>';
+  s += '<button class="btn ghost" id="rAgain">' + (Q.boss ? '🔥 보스전 다시 풀기' : '같은 범위로 다시 풀기') + '</button>';
   s += '<button class="btn ghost" id="rSetup">문항 수·유형 바꾸기</button>';
   s += '</div></div>';
   return s;
 }
 
 function bindQuizResult(){
+  var rbs = $('#rBoss');
+  if (rbs) rbs.addEventListener('click', function(){ Q = null; startBoss(); });
   var wb = $('#rWrong');
   if (wb) wb.addEventListener('click', function(){
     S.scope = (Q && Q.mode === 'confuse') ? 'confuse' : 'hard';
@@ -2480,8 +2693,10 @@ function bindQuizResult(){
     Q = null; deckKey = null;
     goTab('card');
   });
-  $('#rAgain').addEventListener('click', function(){ Q = null; startQuiz(); });
-  $('#rSetup').addEventListener('click', function(){ Q = null; renderQuiz(); });
+  var ra = $('#rAgain');
+  if (ra) ra.addEventListener('click', function(){ var wasBoss = !!(Q && Q.boss); Q = null; if (wasBoss) startBoss(); else startQuiz(); });
+  var rs = $('#rSetup');
+  if (rs) rs.addEventListener('click', function(){ Q = null; renderQuiz(); });
 }
 
 /* ============================ 암기표·검색 ============================ */
@@ -3530,6 +3745,7 @@ function syncAppbarH(){
 var currentTab = 'home';
 function goTab(name){
   currentTab = name;
+  clearToast();
   if (name !== 'quiz') stopQTimer();
   $$('.view').forEach(function(v){ v.classList.remove('active'); });
   var v = document.getElementById('view-' + name);
@@ -3559,6 +3775,171 @@ function applyTheme(){
   if (b) b.textContent = S.theme === 'light' ? '☀️' : '🌙';
 }
 
+/* ============================ v6: 학습 기록 백업 / 복원 ============================ */
+var BK_SCHEMA = 'vox1852.backup.v1';
+var BK = { mode: 'export', json: '' };
+
+function backupPayload(){
+  return {
+    app: '편입영어 1,852 단어장',
+    schema: BK_SCHEMA,
+    version: 6,
+    exportedAt: new Date().toISOString(),
+    counts: { known: knownCount(), hard: hardCount(), exams: (EXH||[]).length, mode: S.mode },
+    state: S,
+    examHistory: (EXH||[]).slice(-40)
+  };
+}
+function examDateLabelOf(s){
+  var t = dateNum(s); if (t == null) return '';
+  var d = new Date(t);
+  return d.getFullYear()+'.'+pad2(d.getMonth()+1)+'.'+pad2(d.getDate())+' ('+['일','월','화','수','목','금','토'][d.getDay()]+')';
+}
+function copyText(text, srcEl){
+  function legacy(){
+    try {
+      var ta = srcEl || document.createElement('textarea');
+      if (!srcEl) {
+        ta.value = text; ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.opacity = '0';
+        document.body.appendChild(ta);
+      }
+      ta.focus(); ta.select();
+      if (ta.setSelectionRange) { try { ta.setSelectionRange(0, ta.value.length); } catch(e){} }
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch(e){ ok = false; }
+      if (!srcEl && ta.parentNode) ta.parentNode.removeChild(ta);
+      return ok;
+    } catch(e){ return false; }
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    return navigator.clipboard.writeText(text).then(function(){ return true; }).catch(function(){ return legacy(); });
+  }
+  return Promise.resolve(legacy());
+}
+function openBackup(mode){
+  var ov = $('#bkOverlay');
+  if (!ov) return;
+  BK.mode = mode === 'import' ? 'import' : 'export';
+  var ta = $('#bkText'), note = $('#bkNote'), info = $('#bkInfo'), acts = $('#bkActions');
+  if (!ta || !acts) return;
+  info.style.color = '';
+  if (BK.mode === 'export') {
+    var json = JSON.stringify(backupPayload(), null, 1);
+    BK.json = json;
+    ta.value = json; ta.readOnly = true;
+    note.textContent = '아래 내용을 복사해 메모장·메일·카톡 ‘나에게 보내기’에 붙여 두세요. 폰을 바꾸거나 브라우저 기록을 지워도 이 JSON만 붙여 넣으면 학습 기록이 돌아옵니다.';
+    info.textContent = '외웠어요 ' + nfmt(knownCount()) + ' · 헷갈림 ' + nfmt(hardCount()) + ' · 모의고사 ' + (EXH?EXH.length:0) + '회 · D-Day ' + (examDateLabel() || '—') + ' · 오늘 ' + nfmt(S.daily.n) + '단어 · ' + (json.length/1024).toFixed(1) + 'KB';
+    acts.innerHTML = '<button class="btn ghost" id="bkCopy">📋 복사</button><button class="btn primary" id="bkSave">⬇️ 파일 저장</button>';
+    var cp = $('#bkCopy');
+    if (cp) cp.addEventListener('click', function(){
+      copyText(ta.value, ta).then(function(ok){
+        info.style.color = ok ? 'var(--green)' : 'var(--red)';
+        info.textContent = ok ? '✅ 복사했어요. 메모장·카톡 ‘나에게 보내기’에 붙여 두세요.'
+                             : '복사가 막혔어요. 위 글자를 길게 눌러 전체 선택 → 복사해 주세요.';
+        if (ok) toast('💾 백업을 복사했어요');
+      });
+    });
+    var sv = $('#bkSave');
+    if (sv) sv.addEventListener('click', function(){ downloadBackup(ta.value); });
+  } else {
+    ta.value = ''; ta.readOnly = false;
+    note.textContent = '백업 JSON을 아래에 붙여 넣고 ‘📥 복원’을 누르세요. 복원하면 지금 기기의 기록을 덮어씁니다.';
+    info.textContent = '';
+    acts.innerHTML = '<button class="btn ghost" id="bkCancel">취소</button><button class="btn primary" id="bkDo">📥 복원</button>';
+    var bc = $('#bkCancel');
+    if (bc) bc.addEventListener('click', closeBackup);
+    var bd = $('#bkDo');
+    if (bd) bd.addEventListener('click', function(){
+      var p = parseBackup(ta.value);
+      if (!p.ok) { info.style.color = 'var(--red)'; info.textContent = '⚠️ ' + p.msg; return; }
+      var msg = '이 백업으로 복원할까요?\n\n· 외웠어요 ' + nfmt(p.counts.known) + '개\n· 헷갈림 ' + nfmt(p.counts.hard) + '개\n· 모의고사 ' + p.counts.exams + '회\n· D-Day ' + p.counts.dday + '\n\n지금 기기의 기록은 덮어써집니다.';
+      if (!window.confirm(msg)) return;
+      commitBackup(p);
+      closeBackup();
+      renderHome();
+      toast('📥 백업을 복원했어요 · 외웠어요 ' + nfmt(p.counts.known) + '개');
+    });
+  }
+  ov.classList.add('show');
+}
+function closeBackup(){
+  var ov = $('#bkOverlay');
+  if (ov) ov.classList.remove('show');
+}
+function downloadBackup(json){
+  try {
+    var blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = '편입단어장_학습기록_' + todayKey() + '.json';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){ if (a.parentNode) a.parentNode.removeChild(a); URL.revokeObjectURL(url); }, 400);
+    toast('⬇️ 백업 파일을 저장했어요');
+  } catch(e){ toast('파일 저장이 막혔어요 · 복사해서 보관해 주세요'); }
+}
+function parseBackup(raw){
+  var o;
+  try { o = JSON.parse(String(raw || '').trim()); }
+  catch(e){ return { ok:false, msg:'JSON 형식이 아니에요. 백업 내용 전체를 붙여 넣어 주세요.' }; }
+  if (!o || typeof o !== 'object') return { ok:false, msg:'백업 내용을 읽지 못했어요.' };
+  var st = o.state || o;
+  if (!st || typeof st !== 'object' || (!st.known && !st.hard)) {
+    return { ok:false, msg:'이 단어장의 백업이 아니에요 (외웠어요·헷갈림 기록이 없어요).' };
+  }
+  var known = (st.known && typeof st.known === 'object') ? st.known : {};
+  var hard = (st.hard && typeof st.hard === 'object') ? st.hard : {};
+  var ex = (o.examHistory && o.examHistory.length) ? o.examHistory : ((o.exams && o.exams.length) ? o.exams : []);
+  return { ok:true, st:st, examHistory: ex,
+    counts: { known: Object.keys(known).length, hard: Object.keys(hard).length,
+              exams: ex.length, dday: (examDateLabelOf(st.examDate) || '—') } };
+}
+function commitBackup(p){
+  var st = p.st, def = setDefault();
+  S = {
+    mode: (st.mode === 'rv') ? 'rv' : 'main',
+    theme: (st.theme === 'light') ? 'light' : 'dark',
+    pop: (st.pop && typeof st.pop === 'object') ? { min: (typeof st.pop.min === 'number' ? st.pop.min : 0) } : { min: 0 },
+    known: (st.known && typeof st.known === 'object') ? st.known : {},
+    hard: (st.hard && typeof st.hard === 'object') ? st.hard : {},
+    pos: (st.pos && typeof st.pos === 'object') ? st.pos : {},
+    seed: (st.seed && typeof st.seed === 'object') ? st.seed : {},
+    scope: (typeof st.scope === 'string') ? st.scope : 'all',
+    day: (typeof st.day === 'number') ? st.day : 1,
+    shuffle: (typeof st.shuffle === 'boolean') ? st.shuffle : true,
+    daily: (st.daily && typeof st.daily === 'object') ? st.daily : def.daily,
+    goal: (typeof st.goal === 'number') ? st.goal : 50,
+    streak: (st.streak && typeof st.streak === 'object') ? st.streak : def.streak,
+    goalDone: (typeof st.goalDone === 'string') ? st.goalDone : '',
+    qcount: (typeof st.qcount === 'number') ? st.qcount : 30,
+    qmode: (typeof st.qmode === 'string') ? st.qmode : 'mean',
+    ta: (typeof st.ta === 'number') ? st.ta : 0,
+    examDate: (typeof st.examDate === 'string') ? st.examDate : DEF_EXAM,
+    snap: (st.snap && typeof st.snap === 'object') ? st.snap : {},
+    audio: (st.audio && typeof st.audio === 'object') ? st.audio
+            : { rate: 1, gapMs: 1200, timerMin: 0, examples: false, loop: true, scope: 'all', night: false }
+  };
+  useSet(S.mode);
+  normalizeSetState();
+  EXH = (p.examHistory || []).slice(-40);
+  examHistorySave();
+  auLoadSettings();
+  if (AU.night) document.documentElement.setAttribute('data-night', '1');
+  else document.documentElement.removeAttribute('data-night');
+  applyTheme();
+  updateModeChrome();
+  Q = null; deckKey = null; deck = []; di = 0; flipped = false;
+  UNDO = [];
+  saveNow();
+}
+function bindBackup(){
+  var x = $('#bkClose');
+  if (x) x.addEventListener('click', closeBackup);
+  var ov = $('#bkOverlay');
+  if (ov) ov.addEventListener('click', function(e){ if (e.target === ov) closeBackup(); });
+}
+
 /* ============================ 시작 ============================ */
 function init(){
   loadState();
@@ -3573,6 +3954,7 @@ function init(){
   syncAppbarH();
   bindPopup();
   bindDday();
+  bindBackup();
   schedulePopup();
 
   $$('.tabbar button').forEach(function(b){
