@@ -1,5 +1,5 @@
 /* 편입영어 1,852 단어장 — 서비스 워커 (오프라인 지원) */
-const CACHE = 'vocab1852-v8.6';
+const CACHE = 'vocab1852-v8.7';
 const ASSETS = [
   './',
   './index.html',
