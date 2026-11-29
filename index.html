@@ -160,7 +160,7 @@ details.about code{background:var(--card2);border-radius:4px;padding:1px 4px;fon
   background:var(--card2);border:1px solid var(--line);padding:4px 11px;border-radius:999px;
   pointer-events:none;opacity:0;transition:opacity .2s;z-index:3;white-space:nowrap;
 }
-.flash.scrollable .scroll-hint{opacity:1}
+.flash.scrollable .scroll-hint{opacity:0}
 .flash-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .48s cubic-bezier(.3,.9,.3,1)}
 .flash.flipped .flash-inner{transform:rotateY(180deg)}
 /* 카드 좌우 스와이프 힌트 */
@@ -846,7 +846,7 @@ html[data-theme="light"] .btn.boss{color:#8a2f16}
 .face.back .back-head .w{display:none}
 .face.back .back-head{justify-content:flex-end;gap:8px;padding:7px 14px 6px}
 .face.back .back-head .back-flip{position:absolute;left:14px;font-size:10.5px}
-.ks{flex:1;display:flex;flex-direction:column;padding:12px 14px 6px;min-height:0}
+.ks{flex:1 0 auto;display:flex;flex-direction:column;padding:12px 14px 6px}
 .ks-top,.ks-box,.v7more,.v7detail{flex:0 0 auto}
 .ks-mid{flex:1 0 auto}
 .ks-top{display:flex;gap:10px;align-items:flex-start}
