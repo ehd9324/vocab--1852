@@ -31,6 +31,10 @@ self.addEventListener('fetch', (event) => {
 
   // 문서 요청: 캐시 우선(즉시 실행) + 백그라운드 갱신
   if (req.mode === 'navigate') {
+    // 이 서비스 워커는 자기 앱 문서만 가로챈다. /anki/ 처럼 하위 경로의 문서는
+    // 네트워크로 그대로 넘겨 해당 페이지가 정상적으로 열리게 한다.
+    const appPath = new URL(self.registration.scope).pathname;
+    if (url.pathname !== appPath && url.pathname !== appPath + 'index.html') return;
     event.respondWith(
       caches.match('./index.html').then((hit) => hit || fetch(req))
         .then((res) => {
